@@ -4,7 +4,7 @@
   "private": true,
   "description": "Zephyr Trading — static site generator + Vercel serverless trade enquiry API.",
   "scripts": {
-    "build": "node generate.js",
+    "generate": "node generate.js",
     "test:enquiry": "node test/test-enquiry.js",
     "dev:local": "node test/local-server.js"
   },
