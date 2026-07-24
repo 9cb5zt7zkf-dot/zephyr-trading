@@ -7,6 +7,7 @@ const {
 } = require("./data.js");
 const { page, breadcrumb, networkGraphic } = require("./templates.js");
 const { icon } = require("./icons.js");
+const ENQUIRY_SCHEMA = require("./enquiry-schema.js");
 
 const OUT = __dirname;
 
@@ -620,7 +621,17 @@ function buildInsights(){
   }));
 }
 
-/* ===================== CONTACT (Trade Requirement form) ===================== */
+/* ===================== CONTACT (Trade Enquiry & Quotation wizard) ===================== */
+// Emits the client-side copy of enquiry-schema.js as plain JSON data (no
+// functions to serialize — the schema file only exports arrays/objects), so
+// js/enquiry-wizard.js validates and renders using the exact same field
+// definitions as api/enquiry.js on the server. Re-run whenever
+// enquiry-schema.js changes.
+function buildEnquirySchemaAsset(){
+  const jsonSafe = JSON.parse(JSON.stringify(ENQUIRY_SCHEMA));
+  write("js/enquiry-schema.js", `// GENERATED FILE — do not edit directly. Source: enquiry-schema.js (run \`node generate.js\` to regenerate).\nwindow.ENQUIRY_SCHEMA = ${JSON.stringify(jsonSafe, null, 2)};\n`);
+}
+
 function buildContact(){
   const hasDirectContact = !!(COMPANY.email || COMPANY.phone || COMPANY.whatsapp);
   const infoBlocks = [];
@@ -638,55 +649,56 @@ function buildContact(){
     <div class="hero-blueprint"><div class="ghost-icon">${icon("mail")}</div></div>
     <div class="container hero-content">
       ${breadcrumb("/contact.html", [{label:"Home", href:"index.html"},{label:"Contact"}])}
-      <span class="eyebrow">Trade Requirement</span>
-      <h1>Submit a trade requirement.</h1>
-      <p class="lede hero-sub">Tell us what you need sourced, exported or shipped, and a member of our team will follow up to confirm scope, pricing and next steps.</p>
+      <span class="eyebrow">Trade Enquiry</span>
+      <h1>Submit a trade enquiry.</h1>
+      <p class="lede hero-sub">Tell us what you need sourced, exported or shipped. Our team reviews every enquiry and follows up with a quotation according to your requirement.</p>
     </div>
   </section>
   <section class="section">
     <div class="container">
-      <div class="contact-grid">
-        <form class="contact-form" id="contact-form" data-reveal>
-          <div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" required></div>
-          <div class="field"><label for="company">Company</label><input id="company" name="company" type="text"></div>
-          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
-          <div class="field"><label for="service">Service of interest</label>
-            <select id="service" name="service">
-              <option value="">Select a service</option>
-              ${SERVICES.map(s => `<option value="${s.slug}">${s.title}</option>`).join("\n")}
-              <option value="ethiopia-exports">Export from Ethiopia (general)</option>
-              <option value="uae-procurement">Procure from the UAE (general)</option>
-              <option value="other">Other / not sure</option>
-            </select>
-          </div>
-          <div class="field"><label for="product">Product / commodity</label><input id="product" name="product" type="text" placeholder="e.g. green coffee beans, structural steel, sedan fleet"></div>
-          <div class="field"><label for="volume">Volume / quantity</label><input id="volume" name="volume" type="text" placeholder="e.g. 1 x 40ft container, 500 units"></div>
-          <div class="field"><label for="destination">Destination</label><input id="destination" name="destination" type="text" placeholder="City, country"></div>
-          <div class="field"><label for="message">Additional details</label><textarea id="message" name="message" required placeholder="Origin preference, target timeline, specification, or anything else relevant"></textarea></div>
-          <button type="submit" class="btn-primary" style="align-self:flex-start;"><span>Submit a Trade Requirement ${icon("arrow")}</span></button>
-          <p id="form-status" style="color:var(--gold);font-size:14px;"></p>
-        </form>
-        <div class="contact-info" data-reveal>
-          ${infoBlocks.join("\n          ")}
-        </div>
+      <div id="enquiry-wizard" class="enquiry-wizard" data-reveal></div>
+      <div class="contact-info" data-reveal style="margin-top:56px;max-width:640px;">
+        ${infoBlocks.join("\n        ")}
       </div>
     </div>
   </section>
+  <script src="js/enquiry-schema.js"></script>
+  <script src="js/enquiry-wizard.js"></script>
   <script>
     (function(){
+      // Maps the old single-page contact form's ?service= links (still used
+      // by service-page CTAs) onto the new wizard's enquiry-type slugs.
+      var SERVICE_TO_ENQUIRY_TYPE = ${JSON.stringify({
+        "international-procurement": "general-import-export",
+        "china-sourcing": "china-sourcing",
+        "import-export": "general-import-export",
+        "construction-materials": "construction-materials",
+        "used-machinery": "machinery-equipment",
+        "vehicles-export": "vehicle-procurement",
+        "coffee-export": "ethiopia-export-product",
+        "sesame-export": "ethiopia-export-product",
+        "agricultural-products": "ethiopia-export-product",
+        "livestock": "ethiopia-export-product",
+        "cargo-logistics": "cargo-logistics",
+        "government-procurement": "corporate-procurement",
+        "ethiopia-exports": "ethiopia-export-product",
+        "uae-procurement": "construction-materials",
+      })};
       var params = new URLSearchParams(window.location.search);
       var svc = params.get("service");
-      if(svc){
-        var select = document.getElementById("service");
-        if(select){ for(var i=0;i<select.options.length;i++){ if(select.options[i].value === svc){ select.selectedIndex = i; break; } } }
+      var mapped = svc && SERVICE_TO_ENQUIRY_TYPE[svc];
+      if(mapped){
+        // Wait for enquiry-wizard.js (loaded just above) to finish its own
+        // synchronous init before calling into it.
+        if(window.ZephyrEnquiryWizard){ window.ZephyrEnquiryWizard.preselectType(mapped); }
       }
     })();
   </script>
   `;
   write("contact.html", page({
     path: "/contact.html",
-    title: "Submit a Trade Requirement · Zephyr Trading",
-    description: "Submit a trade requirement to Zephyr Trading's coordination team in Dubai, Addis Ababa and Shenzhen.",
+    title: "Submit a Trade Enquiry · Zephyr Trading",
+    description: "Submit a trade enquiry to Zephyr Trading's coordination team in Dubai, Addis Ababa and Shenzhen and receive a structured quotation.",
     body,
   }));
 }
@@ -714,6 +726,7 @@ buildOffices();
 buildProjects();
 buildFaq();
 buildInsights();
+buildEnquirySchemaAsset();
 buildContact();
 buildSeoFiles();
 

@@ -1,2 +1,8 @@
-_to_delete/
+node_modules/
+.vercel
+.env
+.env.local
 .DS_Store
+_to_delete/
+_extract/
+*.zip
