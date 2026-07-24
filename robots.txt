@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://zephyrtrading.com/sitemap.xml
+Sitemap: https://example-placeholder.invalid/sitemap.xml

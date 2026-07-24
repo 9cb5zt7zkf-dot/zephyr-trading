@@ -445,8 +445,7 @@ section{ position:relative; }
 .process-step .p-num{ font-family: var(--font-mono); color: var(--gold); font-size:13px; }
 .process-step h3{ margin-top:16px; font-size:17px; }
 .process-step p{ margin-top:10px; color: var(--white-dim); font-size:14px; }
-@media (max-width: 900px){ .process-row{ grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px){ .process-row{ grid-template-columns: 1fr; } }
+@media (max-width: 900px){ .process-row{ grid-template-columns: 1fr !important; } }
 
 /* ---------- Offices grid on Global Offices page ---------- */
 .office-card{ border:1px solid var(--hairline); background: var(--black-2); }
@@ -565,3 +564,46 @@ section{ position:relative; }
 
 /* focus visibility */
 a:focus-visible, button:focus-visible{ outline: 2px solid var(--gold); outline-offset:3px; }
+
+/* ---------- Office capability labels (hero strip) ---------- */
+.office-labels{ display:grid; grid-template-columns: repeat(3,1fr); gap:1px; background: var(--hairline); border:1px solid var(--hairline-strong); margin-top:44px; }
+.office-label{ background: rgba(10,10,11,0.55); backdrop-filter: blur(4px); padding:22px 24px; }
+.office-label .ol-city{ font-family: var(--font-mono); font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color: var(--gold); }
+.office-label p{ margin-top:8px; font-size:13.5px; color: var(--white-dim); line-height:1.45; }
+@media (max-width: 860px){ .office-labels{ grid-template-columns: 1fr; } }
+
+/* ---------- Capability strip (qualitative, replaces numeric stats) ---------- */
+.capability-strip{ display:grid; grid-template-columns: repeat(4,1fr); }
+.capability-strip .cap{ padding: 36px 28px; border-left:1px solid var(--hairline); font-size:15px; font-weight:600; letter-spacing:-0.01em; }
+.capability-strip .cap:first-child{ border-left:none; }
+@media (max-width: 860px){
+  .capability-strip{ grid-template-columns: repeat(2,1fr); }
+  .capability-strip .cap:nth-child(3){ border-left:none; }
+  .capability-strip .cap{ padding:26px 20px; font-size:14px; }
+}
+
+/* ---------- Pathway cards (three commercial entry points) ---------- */
+.pathway-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--hairline); border:1px solid var(--hairline); }
+.pathway-card{
+  background: var(--black);
+  padding: 48px 36px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  min-height: 320px;
+  transition: background .35s ease;
+}
+.pathway-card:hover{ background: var(--black-2); }
+.pathway-card .icon{ width:36px; height:36px; color: var(--gold); margin-bottom:32px; }
+.pathway-card h3{ font-size: clamp(1.2rem, 1.6vw, 1.5rem); }
+.pathway-card p{ margin-top:14px; color: var(--white-dim); font-size:14.5px; }
+.pathway-card .link-arrow{ margin-top:32px; align-self:flex-start; }
+@media (max-width: 900px){ .pathway-grid{ grid-template-columns: 1fr; } }
+
+/* ---------- Trade process (7 steps, two aligned rows) ---------- */
+.process-disclaimer{ margin-top:28px; color: var(--white-faint); font-size:13px; max-width:70ch; }
+
+/* ---------- Trust list (operational evidence, uniform cells) ---------- */
+.trust-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:1px; background: var(--hairline); border:1px solid var(--hairline); }
+.trust-cell{ background: var(--black); padding:30px 28px; min-height:150px; display:flex; flex-direction:column; justify-content:flex-start; }
+.trust-cell .t-title{ font-weight:600; font-size:15.5px; }
+.trust-cell .t-detail{ margin-top:10px; color: var(--white-faint); font-size:13.5px; }
+@media (max-width: 900px){ .trust-grid{ grid-template-columns: 1fr; } .trust-cell{ min-height:auto; } }
