@@ -150,6 +150,7 @@ h3, .h3{
   z-index:0;
 }
 .btn-primary span{ position:relative; z-index:1; display:inline-flex; align-items:center; gap:10px;}
+.btn-primary svg{ flex: none; width: 18px; height: 18px; }
 .btn-primary:hover::after{ transform: translateX(0); }
 .btn-primary:hover{ box-shadow: 0 10px 30px -8px var(--gold-glow); }
 .btn-primary:active{ transform: translateY(1px) scale(0.99); }
@@ -180,7 +181,7 @@ h3, .h3{
   padding-bottom: 3px;
   transition: color .3s var(--ease), border-color .3s var(--ease), gap .3s var(--ease);
 }
-.link-arrow svg{ transition: transform .35s var(--ease); }
+.link-arrow svg{ flex: none; width: 16px; height: 16px; transition: transform .35s var(--ease); }
 .link-arrow:hover{ color: var(--gold); border-color: var(--gold); gap:12px; }
 .link-arrow:hover svg{ transform: translateX(3px); }
 
